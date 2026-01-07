@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Product Details | Purrfect Paws</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+.product-img {
+  width: 220px;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  animation: fadeUp 0.6s ease;
+}
+
+.info-list {
+  margin: 15px 0 25px;
+  line-height: 1.8;
+  color: #555;
+}
+
+.review {
+  display: flex;
+  gap: 14px;
+  margin-top: 20px;
+  animation: fadeUp 0.6s ease;
+}
+
+.review img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.stars {
+  color: #ffc107;
+  font-size: 0.9rem;
+}
+
+.related-grid h4 a {
+  color: #000;
+  text-decoration: none;
+}
+
+.related-grid h4 a:hover {
+  text-decoration: underline;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <h1>Purrfect Paws 🐱</h1>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html" class="active">Products</a>
+    <a href="adoption.html" class="active">Adoption</a>
+    <a href="cart.html">🛒 <span id="cart-count">0</span></a>
+  </nav>
+</header>
+
+<main class="checkout-container">
+
+  <!-- LEFT -->
+  <section class="checkout">
+    <img id="pd-image" class="product-img">
+
+    <h2 id="pd-name"></h2>
+    <p id="pd-desc"></p>
+
+    <p style="font-size:1.3rem;font-weight:bold;color:#ff914d;">
+      ₱<span id="pd-price"></span>
+    </p>
+
+    <p style="color:#777;">
+      <strong>Sold:</strong> <span id="pd-sold"></span> units
+    </p>
+
+    <div class="info-list">
+      <p><strong>Material:</strong> <span id="pd-material"></span></p>
+      <p><strong>Suitable For:</strong> <span id="pd-suitable"></span></p>
+      <p><strong>Dimensions:</strong> <span id="pd-size"></span></p>
+      <p><strong>Care Instructions:</strong> <span id="pd-care"></span></p>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button class="btn" id="addBtn">Add to Cart</button>
+      <button class="btn buy-now-btn" id="buyBtn">Buy Now</button>
+    </div>
+
+    <h3 style="margin-top:40px;">Customer Reviews</h3>
+    <div id="reviews"></div>
+  </section>
+
+  <!-- RIGHT -->
+  <aside class="summary">
+    <h2>You May Also Like 🐾</h2>
+    <div class="related-grid" id="related"></div>
+  </aside>
+
+</main>
+
+<footer class="footer">© 2026 Purrfect Paws</footer>
+
+<script src="js/app.js"></script>
+
+<script>
+/* GET ELEMENTS */
+const imgEl = document.getElementById("pd-image");
+const nameEl = document.getElementById("pd-name");
+const descEl = document.getElementById("pd-desc");
+const priceEl = document.getElementById("pd-price");
+const soldEl = document.getElementById("pd-sold");
+const materialEl = document.getElementById("pd-material");
+const suitableEl = document.getElementById("pd-suitable");
+const sizeEl = document.getElementById("pd-size");
+const careEl = document.getElementById("pd-care");
+const reviewsEl = document.getElementById("reviews");
+const relatedEl = document.getElementById("related");
+
+/* GET PRODUCT */
+const id = new URLSearchParams(window.location.search).get("id");
+const product = products.find(p => p.id == id);
+if (!product) location.href = "products.html";
+
+/* DISPLAY PRODUCT */
+imgEl.src = product.image;
+nameEl.textContent = product.name;
+descEl.textContent = product.description;
+priceEl.textContent = product.price;
+soldEl.textContent = Math.floor(Math.random() * 200) + 50;
+
+/* DETAILS */
+materialEl.textContent = "Non-toxic ABS plastic & soft fabric";
+suitableEl.textContent = "Cats & small dogs";
+sizeEl.textContent = "25cm x 18cm x 10cm";
+careEl.textContent = "Hand wash only, air dry";
+
+/* CART */
+document.getElementById("addBtn").onclick = () => addToCart(product);
+document.getElementById("buyBtn").onclick = () => {
+  localStorage.setItem("buyNowItem", JSON.stringify({ ...product, quantity: 1 }));
+  location.href = "checkout.html";
+};
+
+/* REVIEWS (3) */
+const reviewData = [
+  { name:"Anna", stars:5, img:"https://randomuser.me/api/portraits/women/44.jpg", text:"Excellent quality!" },
+  { name:"James", stars:4, img:"https://randomuser.me/api/portraits/men/46.jpg", text:"Very durable." },
+  { name:"Mia", stars:5, img:"https://randomuser.me/api/portraits/women/47.jpg", text:"My cat loves it!" }
+];
+
+reviewsEl.innerHTML = reviewData.map(r => `
+  <div class="review">
+    <img src="${r.img}">
+    <div>
+      <strong>${r.name}</strong>
+      <div class="stars">${"★".repeat(r.stars)}</div>
+      <p>${r.text}</p>
+    </div>
+  </div>
+`).join("");
+
+/* RELATED */
+products.filter(p => p.id != product.id).slice(0,4).forEach(p => {
+  relatedEl.innerHTML += `
+    <div class="card small">
+      <img src="${p.image}">
+      <h4><a href="product-details.html?id=${p.id}">${p.name}</a></h4>
+      <p>₱${p.price}</p>
+    </div>
+  `;
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Checkout | Purrfect Paws</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<header class="navbar">
+  <h1>Purrfect Paws 🐱</h1>
+
+</header>
+
+
+<main class="checkout-container">
+
+  <!-- FORM -->
+  <form class="checkout animated">
+    <h2>Delivery Information</h2>
+
+    <input type="text" placeholder="Full Name" required />
+    <input type="email" placeholder="Email Address" required />
+    <input type="tel" placeholder="Contact Number" required />
+
+    <input type="text" placeholder="Complete Address" required />
+    <div class="two-col">
+      <input type="text" placeholder="City" required />
+      <input type="text" placeholder="Postal Code" required />
+    </div>
+
+    <label>Courier</label>
+    <select id="courier">
+      <option value="150">LBC (₱150)</option>
+      <option value="120">J&T Express (₱120)</option>
+      <option value="100">JRS Express (₱100)</option>
+    </select>
+
+    <label>Coupon Code</label>
+    <input type="text" id="coupon" placeholder="Enter coupon code" />
+
+    <button type="button" class="btn" onclick="applyCoupon()">Apply Coupon</button>
+
+    <button type="submit" class="btn primary">Place Order</button>
+  </form>
+
+  <!-- ORDER SUMMARY -->
+  <div class="summary animated">
+    <h2>Order Summary</h2>
+    <div id="summary-items"></div>
+
+    <hr>
+
+    <p>Subtotal: ₱<span id="subtotal">0</span></p>
+    <p>Shipping: ₱<span id="shipping">0</span></p>
+    <p class="discount">Discount: -₱<span id="discount">0</span></p>
+
+    <h3>Total: ₱<span id="total">0</span></h3>
+
+    <p class="free-ship">🎉 Free shipping for orders above ₱3000!</p>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <p>© 2026 Purrfect Paws</p>
+  <div class="social-icons">
+    <a href="#" target="_blank"><i class="fab fa-facebook-f"></i></a>
+    <a href="#" target="_blank"><i class="fab fa-twitter"></i></a>
+    <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="#" target="_blank"><i class="fab fa-google"></i></a>
+  </div>
+</footer>
+
+
+<script src="js/checkout.js"></script>
+<script>
+const buyNowItem = JSON.parse(localStorage.getItem("buyNowItem"));
+const cart = JSON.parse(localStorage.getItem("cart")) || [];
+let checkoutItems = buyNowItem ? [buyNowItem] : cart;
+
+const courierSelect = document.getElementById("courier");
+const summaryItems = document.getElementById("summary-items");
+const subtotalEl = document.getElementById("subtotal");
+const shippingEl = document.getElementById("shipping");
+const totalEl = document.getElementById("total");
+let discount = 0;
+
+// Load summary
+function loadSummary() {
+  let subtotal = 0;
+  summaryItems.innerHTML = "";
+  checkoutItems.forEach(item => {
+    subtotal += item.price * item.quantity;
+    summaryItems.innerHTML += `<p>${item.name} × ${item.quantity}</p>`;
+  });
+
+  subtotalEl.textContent = subtotal;
+
+  let shipping = parseInt(courierSelect.value || 0);
+
+  // FREE SHIPPING
+  if (subtotal >= 3000) shipping = 0;
+
+  shippingEl.textContent = shipping;
+  totalEl.textContent = subtotal + shipping - discount;
+}
+
+courierSelect?.addEventListener("change", loadSummary);
+loadSummary();
+
+// Submit checkout
+document.querySelector(".checkout").addEventListener("submit", e => {
+  e.preventDefault();
+
+  // Get customer info
+  const name = document.getElementById("fullName").value;
+  const email = document.getElementById("email").value;
+  const address = document.getElementById("address").value;
+  const city = document.getElementById("city").value;
+  const postal = document.getElementById("postal").value;
+  const phone = document.getElementById("phone").value;
+  const courier = document.getElementById("courier").selectedOptions[0].text;
+  const coupon = document.getElementById("coupon")?.value || "";
+  const total = parseInt(totalEl.textContent);
+
+  // Build order object
+  const order = {
+    items: checkoutItems,
+    name, email, address, city, postal, phone,
+    courier,
+    coupon,
+    total,
+    date: Date.now(),
+    status: "To Pay"
+  };
+
+  // Save in localStorage
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  orders.push(order);
+  localStorage.setItem("orders", JSON.stringify(orders));
+
+  // Clear Buy Now item if used
+  if (buyNowItem) localStorage.removeItem("buyNowItem");
+  else localStorage.removeItem("cart"); // clear cart if normal checkout
+
+  alert("🐾 Order placed successfully!");
+  window.location.href = "orders.html";
+});
+</script>
+
+</body>
+</html>
